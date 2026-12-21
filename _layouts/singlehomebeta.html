@@ -1,0 +1,219 @@
+---
+layout: default
+---
+{% comment %}
+  Homepage layout. The homepage is a stack of typed blocks, listed top to bottom with their
+  settings in _data/homepage.yml (blocks:). Edit them there, not here.
+  The top menu and the footer come from the default layout, like on every page.
+{% endcomment %}
+
+{% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
+{% include page__hero.html %}
+{% elsif page.header.video.id and page.header.video.provider %}
+{% include page__hero_video.html %}
+{% endif %}
+
+{% if page.url != "/" and site.breadcrumbs %}
+{% unless paginator %}
+{% include breadcrumbs.html %}
+{% endunless %}
+{% endif %}
+
+{% capture article_open %}
+<div id="main" role="main"__MAIN_STYLE__>
+
+    {% include sidebar.html %}
+
+    <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+        {% if page.title %}
+        <meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">
+        {% endif %}
+        {% if page.excerpt %}
+        <meta itemprop="description"
+            content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+        {% if page.date %}
+        <meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{% endif %}
+        {% if page.last_modified_at %}
+        <meta itemprop="dateModified" content="{{ page.last_modified_at | date_to_xmlschema }}">{% endif %}
+
+        <div class="page__inner-wrap">
+            <section class="page__content" itemprop="text">
+{% endcapture %}
+{% capture article_close %}
+                {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{
+                        site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
+            </section>
+            <footer class="page__meta">
+                {% if site.data.ui-text[site.locale].meta_label %}
+                <h4 class="page__meta-title">{{ site.data.ui-text[site.locale].meta_label }}</h4>
+                {% endif %}
+                {% include page__taxonomy.html %}
+            </footer>
+        </div>
+    </article>
+
+</div>
+{% endcapture %}
+
+{% comment %}
+  Each block has a "type". text, focus_blocks, recognitions, video and buttons sit in the page's
+  main article: neighbouring ones share one article, so the standard order gives the same page
+  as before. Blocks with hidden: true are skipped. Only the first 360° banner is shown.
+{% endcomment %}
+{% assign in_article = false %}
+{% assign shown_count = 0 %}
+{% assign text_count = 0 %}
+{% assign banner_done = false %}
+{% for block in site.data.homepage.blocks %}
+{% if block.hidden == true %}{% continue %}{% endif %}
+{% if block.type == "banner_360" and banner_done %}{% continue %}{% endif %}
+{% assign t = block.type %}
+{% if t == "text" or t == "focus_blocks" or t == "recognitions" or t == "video" or t == "buttons" %}
+{% unless in_article %}{% comment %} Directly under the top bar the article keeps its normal top margin; under another block it sits flush. {% endcomment %}{% if shown_count == 0 %}{{ article_open | replace: "__MAIN_STYLE__", "" }}{% else %}{{ article_open | replace: "__MAIN_STYLE__", ' style="margin-top: 0px;"' }}{% endif %}{% assign in_article = true %}{% endunless %}
+{% elsif in_article %}
+{{ article_close }}{% assign in_article = false %}
+{% endif %}
+{% assign shown_count = shown_count | plus: 1 %}
+{% case t %}
+
+{% when "banner_360" %}
+{% assign banner_done = true %}
+{% if block.images.size > 0 %}
+{% include home-carousel.html block=block %}
+{% endif %}
+
+{% when "image_banner" %}
+{% if block.image %}
+<div class="home-image-banner"{% if block.height %} style="height: {{ block.height }}px;"{% endif %}>
+    {% if block.link %}<a href="{{ block.link | relative_url }}">{% endif %}<img src="{{ block.image | relative_url }}" alt="{{ block.alt | escape }}" loading="lazy">{% if block.link %}</a>{% endif %}
+    {% if block.caption %}<div class="home-image-banner__caption">{{ block.caption }}</div>{% endif %}
+</div>
+{% endif %}
+
+{% when "text" %}
+{% assign text_count = text_count | plus: 1 %}
+{% if block.title or block.text %}
+{% comment %} The first text block's heading is the page heading (h1); later ones are h2. {% endcomment %}
+{% capture intro_md %}{% if text_count == 1 %}<br>{% endif %}
+
+{% if block.title and block.title != "" %}{% if text_count == 1 %}#{% else %}##{% endif %} {{ block.title }}{% endif %}
+
+{{ block.text }}{% endcapture %}
+                {{ intro_md | markdownify | replace: '<img ', '<img loading="lazy" ' | replace: 'loading="lazy" loading="lazy"', 'loading="lazy"' }}
+{% elsif text_count == 1 %}
+                {{ content | replace: '<img ', '<img loading="lazy" ' | replace: 'loading="lazy" loading="lazy"', 'loading="lazy"' }}
+{% endif %}
+
+{% when "focus_blocks" %}
+                {% include home-focus.html items=block.items %}
+
+{% when "recognitions" %}
+                <div>{% include recognition-bar.html from_year=block.from_year %}</div>
+
+{% when "video" %}
+                {% if block.title and block.title != "" %}<h2>{{ block.title }}</h2>{% endif %}
+                {% if block.id %}{% assign video_site = block.provider | default: "vimeo" %}{% include video id=block.id provider=video_site %}{% endif %}
+
+{% when "buttons" %}
+                {% if block.buttons.size > 0 %}
+                <div class="home-button home-button--block">
+                    {% for button in block.buttons %}<a href="{{ button.url | relative_url }}">{{ button.label }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+{% when "featured_projects" %}
+<div style="background: var(--imxd-surface); padding-top: 20px;">
+
+    <div id="main" role="main" style="margin: 0px auto;">
+        <div class="projects" style="margin-top: 10px;">
+            <h2 id="page-title" class="as-h1 page__title">{{ block.title | default: "Featured Projects" }}</h2>
+        </div>
+
+        <div class="selected-projects" style="width:100%;">
+
+            {% include documents-collection-projects-homepage.html collection="projects" sort_by=page.sort_by
+            sort_order=page.sort_order type=page.entries_layout card=block.student_projects_card %}
+
+        </div>
+
+    </div>
+
+    {% if block.buttons.size > 0 %}
+    <div id="main" role="main" style="margin-top: 0px; padding-bottom: 40px;">
+
+        <div class="home-button">
+            {% for button in block.buttons %}
+            <a {% if forloop.first %}class="home-button" {% endif %}href="{{ button.url | relative_url }}"><span class="home-button__all">All </span>{{ button.label }} →</a>
+            {% endfor %}
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    // Keep the Featured Projects buttons on one line: full text and padding when they fit,
+    // otherwise drop "All", then tighten padding, only as much as needed.
+    (function () {
+        var row = document.querySelector('#main > .home-button');
+        if (!row) return;
+        function fits() {
+            var links = row.querySelectorAll('a');
+            return links[links.length - 1].offsetTop === links[0].offsetTop;
+        }
+        function update() {
+            row.classList.remove('is-compact', 'is-tight');
+            if (fits()) return;
+            row.classList.add('is-compact');
+            if (fits()) return;
+            row.classList.add('is-tight');
+        }
+        update();
+        window.addEventListener('resize', update);
+        window.addEventListener('load', update);
+    })();
+</script>
+
+{% when "updates_and_courses" %}
+<div id="main" role="main" style="margin-top: 0px; margin-bottom: 0px;">
+    <div class="two-column-container">
+        {% if block.updates.enabled != false %}
+        <div class="column-left">
+            <div class="publications" style="margin-top: 30px;">
+                <h2 id="page-title" class="as-h1 page__title">{{ block.updates.title | default: "Updates" }}</h2>
+            </div>
+
+            <div class="selected-updates" style="margin-top: 0px;">
+                {% include updates-homepage.html limit=block.updates.count %}
+            </div>
+            <div class="home-button" style="margin-bottom: 30px;">
+                <a href="{{ block.updates.all_link | default: '/updates/' | relative_url }}">All {{ block.updates.title | default: "Updates" }} →</a>
+            </div>
+
+        </div>
+        {% endif %}
+
+        {% if block.courses.enabled != false %}
+        <div class="column-right">
+            <div class="publications" style="margin-top: 30px;">
+                <h2 id="page-title" class="as-h1 page__title">{{ block.courses.title | default: "Courses" }}</h2>
+            </div>
+
+            <div class="selected-updates" style="margin-top: 0px;">
+                {% include updates-courses-homepage.html limit=block.courses.count %}
+            </div>
+
+            <div class="home-button" style="margin-bottom: 30px;">
+                <a href="{{ block.courses.all_link | default: '/courses' | relative_url }}">All {{ block.courses.title | default: "Courses" }} →</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endcase %}
+{% endfor %}
+{% if in_article %}{{ article_close }}{% endif %}

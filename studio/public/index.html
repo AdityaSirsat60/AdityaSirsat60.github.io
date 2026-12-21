@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMXD Site Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23008055%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar" aria-label="What to edit">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <div>
+          <strong>IMXD Site Studio</strong>
+          <small>Edit · Save · Publish</small>
+        </div>
+      </div>
+      <div id="nav"></div>
+      <div class="sidebar__foot">
+        <div id="changes" class="chg" aria-live="polite"></div>
+        <div class="status-row">
+          <div id="status" class="status" role="status" aria-live="polite">
+            <span class="status__dot"></span><span class="status__text">Connecting…</span>
+          </div>
+          <button type="button" id="rebuild" class="icon-btn rebuild-btn" title="Rebuild the preview (e.g. after editing files outside the studio)" aria-label="Rebuild the preview">↻</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="editor" id="editor">
+      <div class="welcome">
+        <h1>Welcome</h1>
+        <p>Pick something to edit on the left. Every change goes through three steps:</p>
+        <ol class="steps">
+          <li><strong>Edit.</strong> The preview on the right shows your change. With <em>Live</em> on, it updates as you type. Nothing is final yet.</li>
+          <li><strong>Save.</strong> Keeps the changes on this computer. Until you save, <em>Revert all</em> undoes everything.</li>
+          <li><strong>Publish.</strong> Sends the saved changes to GitHub, and imxd.in updates for everyone a minute or two later.</li>
+        </ol>
+        <p class="muted">Each page you edit has its own <em>Save</em> button at the top right. <em>Revert all</em> and <em>Publish</em> are at the bottom left.</p>
+      </div>
+    </main>
+
+    <section class="preview" id="site-preview" aria-label="Site preview">
+      <div class="preview__bar">
+        <button type="button" id="pv-back" title="Back" aria-label="Back">‹</button>
+        <input id="pv-url" spellcheck="false" aria-label="Preview address">
+        <button type="button" id="pv-reload" title="Reload preview" aria-label="Reload preview">↻</button>
+        <a id="pv-open" target="_blank" rel="noopener" title="Open in a new tab">↗</a>
+        <label class="live-toggle" title="Live: the preview updates as you type. Changes stay unsaved until you click Save.">
+          <input type="checkbox" id="live-switch"><span class="live-toggle__track" aria-hidden="true"></span><span>Live</span>
+        </label>
+        <span class="preview__sizes" role="group" aria-label="Preview width">
+          <button type="button" data-w="desktop" class="is-on" title="Full width of this panel">Desktop</button>
+          <button type="button" data-w="768" title="Tablet: 768 pixels wide">Tablet</button>
+          <button type="button" data-w="412" title="Phone: 412 pixels wide (most Android phones; iPhone Pro Max is 430)">Phone</button>
+        </span>
+        <button type="button" id="pv-close" class="pv-close" title="Hide the preview" aria-label="Hide the preview">✕</button>
+      </div>
+      <div class="preview__frame-wrap">
+        <div class="preview__device" id="pv-device"><iframe id="preview" title="Website preview"></iframe></div>
+        <div id="pv-activity" class="pv-activity" role="status" aria-live="polite" hidden>
+          <span class="pv-activity__icon" aria-hidden="true"></span><span class="pv-activity__text"></span>
+        </div>
+        <div id="preview-msg" class="preview__msg" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="media-dialog" class="media">
+    <form method="dialog" class="media__head">
+      <strong>Choose an image</strong>
+      <span id="media-crumbs" class="media__crumbs"></span>
+      <label class="btn btn--small">Upload…<input type="file" id="media-upload" accept="image/*,application/pdf" multiple hidden></label>
+      <button class="btn btn--small btn--ghost" value="cancel">Close</button>
+    </form>
+    <input id="media-filter" class="media__filter" placeholder="Filter this folder…" aria-label="Filter files">
+    <div id="media-grid" class="media__grid"></div>
+  </dialog>
+
+  <dialog id="publish-dialog" class="pub">
+    <div class="pub__head"><strong>Publish to imxd.in</strong></div>
+    <div id="publish-body" class="pub__body"></div>
+  </dialog>
+
+  <button type="button" id="pv-toggle" class="pv-toggle" aria-controls="site-preview" aria-expanded="false">Show preview</button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# main links
+main:
+  #- title: "Quick-Start Guide"
+  # url: https://mmistakes.github.io/minimal-mistakes/docs/quick-start-guide/
+   - title: "Works"
+     sublinks:
+      - title: Projects
+        url: /projects
+      - title: Publications
+        url: /publications
+      - title: Activities
+        url: /activities
+   - title: "Updates"
+     url: /updates/
+   - title: "People"
+     url: /people
+   - title: "About"
+     url: /about
+   - title: "Contact"
+     url: /contact

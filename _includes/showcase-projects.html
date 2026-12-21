@@ -1,0 +1,21 @@
+{% comment %}
+  Lists the course projects for one showcase. Replaces the old per-year
+  documents-collection-projects-YEAR.html includes.
+
+  Parameters (use one of the first two):
+    year=           projects whose `year:` equals this value (e.g. "2025_1", "2026_pid")
+    flag=           projects that have this field set to "yes" (e.g. "indiahci2026")
+    type=           "grid" shows teaser images (passed through to the card)
+    abstract_field= front matter field to show instead of `overview`, when a project has it
+{% endcomment %}
+{% assign entries = site.projects | sort: 'date' | reverse %}
+{%- for post in entries -%}
+{%- if post.active == "yes" and post.type == "course" -%}
+{%- if include.flag -%}{%- assign in_showcase = post[include.flag] | default: "" -%}{%- assign in_showcase = in_showcase | append: "" -%}{%- if in_showcase == "yes" -%}{%- assign in_showcase = true -%}{%- else -%}{%- assign in_showcase = false -%}{%- endif -%}
+{%- else -%}{%- assign post_year = post.year | append: "" -%}{%- assign wanted_year = include.year | append: "" -%}{%- if post_year == wanted_year -%}{%- assign in_showcase = true -%}{%- else -%}{%- assign in_showcase = false -%}{%- endif -%}
+{%- endif -%}
+{%- if in_showcase -%}
+  {% include course-projects-single.html type=include.type abstract_field=include.abstract_field %}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}

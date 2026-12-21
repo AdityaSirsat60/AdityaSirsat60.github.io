@@ -1,0 +1,69 @@
+{% comment %}
+  360° banner on the homepage. Images, timing and spin speed come from its block in
+  _data/homepage.yml (type: banner_360), passed in as include.block. Edit them there, not here.
+{% endcomment %}
+{% assign banner = include.block %}
+{% assign carousel_images = banner.images %}
+{% assign spin_ms = banner.spin_seconds | default: 500 | times: 1000 %}
+{% assign slide_ms = banner.seconds_per_image | default: 7 | times: 1000 %}
+<div class="vr_home">
+
+    <a-scene loading-screen="dotsColor: white; backgroundColor: {{ site.data.theme.colors.primary | default: site.data.theme_defaults.colors.primary }};" class="" embedded
+        style="margin:0px; padding:0px;" vr-mode-ui="enterVRButton: #myEnterVRButton; enterARButton: #myEnterARButton">
+
+        <a id="myEnterVRButton" href="#">
+            <div id="VRButton">
+                <i class="fas fa-expand"></i>
+                <i class="fas fa-vr-cardboard"></i>
+            </div>
+        </a>
+        <a id="myEnterARButton" href="#"></a>
+
+        <a-assets>
+            {% for item in carousel_images %}
+            <img id="home360-{{ forloop.index }}" src="{{ item.image | relative_url }}" alt="{{ item.title | escape }}">
+            {% endfor %}
+        </a-assets>
+
+        <a-entity rotation="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: {{ spin_ms }}; easing: linear">
+            <a-sky class="ARcarousel" id="image-360" radius="100" rotation="0 -90 0" src="#home360-1"></a-sky>
+        </a-entity>
+    </a-scene>
+
+    <div class="vr_overlay">
+        {% if carousel_images.size > 1 %}
+        <i class="fas fa-angle-left vr_overlay__arrow vr_overlay__arrow--left" role="button" aria-label="Previous 360° image" onmousedown="GoLeft()"></i>
+        <i class="fas fa-angle-right vr_overlay__arrow vr_overlay__arrow--right" role="button" aria-label="Next 360° image" onmousedown="GoRight()"></i>
+        {% endif %}
+        <img src="{{ '/assets/img/360/360_icon.png' | relative_url }}" alt="">
+    </div>
+
+</div>
+
+<script>
+    // Cycles the 360° images of the banner block in _data/homepage.yml.
+    var slideCount = {{ carousel_images.size }};
+    var slideIndex = 0;
+    var slideTimer = null;
+
+    function setUpCarousel() {
+        document.querySelector('a-sky').setAttribute('src', '#home360-' + slideIndex);
+    }
+
+    function ARcarousel() {
+        GoRight();
+        slideTimer = setTimeout(ARcarousel, {{ slide_ms }});
+    }
+
+    function GoLeft() {
+        slideIndex = slideIndex <= 1 ? slideCount : slideIndex - 1;
+        setUpCarousel();
+    }
+
+    function GoRight() {
+        slideIndex = slideIndex >= slideCount ? 1 : slideIndex + 1;
+        setUpCarousel();
+    }
+
+    ARcarousel();
+</script>

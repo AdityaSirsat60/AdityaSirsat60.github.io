@@ -1,0 +1,106 @@
+{% if post.header.teaser %}
+{% capture teaser %}{{ post.header.teaser }}{% endcapture %}
+{% else %}
+{% assign teaser = site.teaser %}
+{% endif %}
+
+{% if post.id %}
+{% assign title = post.title | markdownify | remove: "<p>" | remove: "</p>" %}
+{% else %}
+{% assign title = post.title %}
+{% endif %}
+
+{% comment %} Map each activity's free-text type to one tag, used for the label and the Activities page filters. {% endcomment %}
+{% assign activity_type = post.type | downcase %}
+{% if activity_type contains "lab visit" %}{% assign activity_tag = "Lab Visit" %}
+{% elsif activity_type contains "award" %}{% assign activity_tag = "Award" %}
+{% elsif activity_type contains "official" %}{% assign activity_tag = "Official Selection" %}
+{% elsif activity_type contains "workshop" %}{% assign activity_tag = "Workshop" %}
+{% elsif activity_type contains "course" %}{% assign activity_tag = "Course" %}
+{% elsif activity_type contains "talk" %}{% assign activity_tag = "Talk" %}
+{% else %}{% assign activity_tag = "Presentation" %}{% endif %}
+
+<div class="activities_grid__item tag-{{ activity_tag | slugify }} {% for tag in post.tags %} {{ tag }} {% endfor %}">
+    <article class="activities__item" itemscope itemtype="https://schema.org/CreativeWork">
+        <div class="activities_holder">
+            {% if include.type == "grid" or teaser %}
+            {% if post.fullpage == "yes" %}
+            <div class="activities__item-teaser activities_teaser_linked" style='background-image: 
+          url({% if teaser contains "://" %}
+              {{ teaser }}
+            {% else %}
+              {{ teaser | relative_url }}
+            {% endif %});'>
+                {% if post.header.teaser_hover %}<div class="activities__item-teaser-hover" style="background-image: url({{ post.header.teaser_hover | relative_url }});"></div>{% endif %}
+            </div>
+            {% else %}
+            <div class="activities__item-teaser" style='background-image: 
+          url({% if teaser contains "://" %}
+              {{ teaser }}
+            {% else %}
+              {{ teaser | relative_url }}
+            {% endif %});'>
+            </div>
+            {% endif %}
+
+            {% endif %}
+
+            <div class="activities_text">
+
+                {% if post.fullpage == "yes" %}
+                <h2 class="activities__item-title" itemprop="headline">
+                    {% if post.title_inactive == "yes" %}
+                    <a>{{ title }}</a>
+                    {% elsif post.link %}
+                    <a class="activities_linked" href="{{ post.link }}">{{ title }}</a>
+                    {% else %}
+                    <a class="activities_linked" href="{{ post.url | relative_url }}" rel="permalink">{{ title }}</a>
+                    {% endif %}
+                </h2>
+
+                {% else %}
+                <h2 class="activities__item-title" itemprop="headline">
+
+                    <a>{{ title }}</a>
+
+                </h2>
+
+                {% endif %}
+
+                <h2 class="activities__item-subtitle" itemprop="headline">
+                    {{ post.type }} • {{ post.authors }} ({{ post.date | date: "%b %Y" }})
+                </h2>
+
+                <h2 class="activities__item-venue" itemprop="headline">
+                    {{ post.venue }}
+                </h2>
+
+                <p class="activities__item-tag"><a class="tag tagbox">{{ activity_tag }}</a></p>
+
+
+                {% if post.PDF or post.website %}
+                <h2 class="activities__item-links" itemprop="headline">
+
+                    {% if post.PDF %}
+                    <a href={{post.PDF}} target="_blank">PDF</a>
+                    {% endif %}
+
+                    {% if post.PDF %}
+                    {% if post.website %}
+                    •
+                    {% endif %}
+                    {% endif %}
+
+                    {% if post.website %}
+                    <a href={{post.website}} target="_blank">Website</a>
+                    {% endif %}
+
+                </h2>
+                {% endif %}
+
+
+            </div>
+
+        </div>
+    </article>
+</div>

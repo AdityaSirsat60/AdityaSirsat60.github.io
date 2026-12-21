@@ -1,0 +1,36 @@
+---
+# Only the main Sass file needs front matter (the dashes are enough)
+---
+
+@charset "utf-8";
+
+// Theme values from _data/theme.yml. A blank value uses the standard one from
+// _data/theme_defaults.yml. These are set before the skin, which only uses !default.
+{% assign theme = site.data.theme %}{% assign standard = site.data.theme_defaults %}
+{% assign c = theme.colors.primary | strip | default: standard.colors.primary %}{% if c != "" %}$primary-color: {{ c }};{% endif %}
+{% assign c = theme.colors.secondary | strip | default: standard.colors.secondary %}{% if c != "" %}$secondary-color: {{ c }};{% endif %}
+{% assign c = theme.colors.highlight | strip | default: standard.colors.highlight %}{% if c != "" %}$secondary-highlight: {{ c }};{% endif %}
+{% assign c = theme.colors.accent | strip | default: standard.colors.accent %}{% if c != "" %}$accent-color: {{ c }};{% endif %}
+{% assign c = theme.colors.accent_tint | strip | default: standard.colors.accent_tint %}{% if c != "" %}$accent-tint: {{ c }};{% endif %}
+{% assign c = theme.colors.surface | strip | default: standard.colors.surface %}{% if c != "" %}$surface-color: {{ c }};{% endif %}
+{% assign c = theme.colors.text | strip | default: standard.colors.text %}{% if c != "" %}$text-color: {{ c }};{% endif %}
+{% assign c = theme.colors.background | strip | default: standard.colors.background %}{% if c != "" %}$background-color: {{ c }};{% endif %}
+{% assign body_font = theme.fonts.body | strip %}{% assign heading_font = theme.fonts.headings | strip | default: body_font %}
+{% if body_font != "" %}$global-font-family: {{ body_font }};{% endif %}
+{% if heading_font != "" %}$header-font-family: {{ heading_font }};{% endif %}
+
+@import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
+@import "minimal-mistakes"; // main partials
+
+// The same colours as CSS custom properties, for inline styles in layouts and pages:
+// style="color: var(--imxd-primary)"
+:root {
+  --imxd-primary: #{$primary-color};
+  --imxd-secondary: #{$secondary-color};
+  --imxd-highlight: #{$secondary-highlight};
+  --imxd-accent: #{$accent-color};
+  --imxd-accent-tint: #{$accent-tint};
+  --imxd-surface: #{$surface-color};
+  --imxd-text: #{$text-color};
+  --imxd-background: #{$background-color};
+}

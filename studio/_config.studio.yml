@@ -1,0 +1,3 @@
+# Extra settings used only when the Site Studio runs the local preview.
+# Layered on top of _config.yml:  jekyll serve --config _config.yml,studio/_config.studio.yml
+plugins_dir: studio/jekyll

@@ -1,0 +1,154 @@
+# ==========================================================================
+# Site Studio: how the forms are arranged
+#
+# .pages.yml says which settings exist (Pages CMS reads it too).
+# This file only arranges them in the Studio:
+#
+#   groups:   settings shown together in a box that opens and closes.
+#             Settings not listed go in a last box, "More settings".
+#             open: true  starts the box open.
+#   builder:  a page made of typed blocks that can be added, dragged up
+#             and down, hidden and removed (the homepage, project pages).
+#             "list" is the setting that holds the blocks top to bottom.
+#             With groups too, the blocks get their own box under them.
+#   tabs:     split the form into tabs (see projects below).
+#
+# Changing this file changes the Studio only, never the website.
+# ==========================================================================
+
+forms:
+
+  homepage:
+    builder:
+      # The homepage setting that lists the blocks, and the key that names each block's type.
+      # The types, their names and their settings come from .pages.yml (homepage › blocks).
+      list: blocks
+      type_key: type
+      # Types that can only be on the page once.
+      single: [banner_360]
+      # Shown above and below the blocks. They're the same on every page.
+      fixed_top: { label: Top menu, hint: Same on every page, open: navigation }
+      fixed_bottom: { label: Footer, hint: Same on every page, open: footer }
+
+  projects:
+    # The form is split into tabs, one shown at a time. The first tab holds the
+    # components (builder); the others hold the groups whose "tab" names them.
+    # "only" shows a group just when a setting has that value; "unless" hides a tab then.
+    tabs:
+      # Course projects have their own page layout, without components.
+      - { label: Page, builder: true, unless: { type: course } }
+      - { label: Card and sharing, hint: "What the project card and link previews (WhatsApp, LinkedIn…) show." }
+      - { label: Where it appears, hint: "Published, Selected projects and Featured on the homepage." }
+      - { label: Awards, hint: "Badges on the card and the homepage recognitions bar. The Awards component can show them on the page too." }
+      - { label: Course details, hint: "For student projects shown in a course showcase." }
+      - { label: Settings, hint: "Kind of project, page address, template and search engines.", more: true }
+    groups:
+      - label: Card and listing
+        tab: Card and sharing
+        fields: [title, excerpt, header, tags, date]
+      - label: Where it appears
+        tab: Where it appears
+        fields: [active, selected, homepage, fullpage]
+      - label: Awards and selections
+        tab: Awards
+        fields: [recognition, recognition_label, recognition_short, recognition_highlight, recognition_link]
+      - label: Course project details
+        tab: Course details
+        only: { type: course }
+        fields: [year, team, overview, project-link]
+      - label: Video and 360°
+        tab: Course details
+        only: { type: course }
+        fields: [video_provider, video_id, pano_image]
+      - label: Page settings
+        tab: Settings
+        fields: [type, permalink, layout, description]
+    # The page itself: components added from a menu, like the homepage blocks.
+    # Types come from .pages.yml (projects › blocks).
+    builder:
+      list: blocks
+      type_key: type
+      noun: component
+      page: the project page
+      single: [title, team_names, banner, page_text, awards]
+      # Components that edit the project's own settings instead of having their own.
+      page_fields:
+        title: [title]
+        team_names: [team_members]
+        banner: [banner_image1]
+      # The component that shows the written text (Page content) and holds its editor.
+      body_block: page_text
+      # A project with no components looks like this (what the page shows today).
+      # "when" leaves a component out if that setting is empty.
+      start:
+        - { type: title }
+        - { type: team_names, when: team_members }
+        - { type: banner, when: banner_image1 }
+        - { type: page_text }
+      empty: No components. The page is empty.
+      # Show "Use these components for new projects" (writes studio/templates/projects.md).
+      template: true
+
+  showcases:
+    groups:
+      - label: Showcase
+        open: true
+        fields: [title, excerpt, showcase_label, showcase_date, showcase_projects]
+      - label: Look
+        fields: [pano_image, header, filters, divider, extra_images]
+      - label: Page settings
+        fields: [permalink, description]
+
+  publications:
+    groups:
+      - label: Publication
+        open: true
+        fields: [title, authors, venue, year, date, type, excerpt, header]
+      - label: Links
+        fields: [link, website, PDF, project_title, project_url]
+      - label: Where it appears
+        fields: [fullpage, homepage]
+
+  activities:
+    groups:
+      - label: Activity
+        open: true
+        fields: [title, type, authors, venue, year, date, excerpt, header]
+      - label: Where it appears
+        fields: [fullpage, homepage, recognition_short, pano_image]
+      - label: Page settings
+        fields: [permalink, description]
+
+  people:
+    groups:
+      - label: Person
+        open: true
+        fields: [title, position, roles, date, header]
+      - label: Links
+        fields: [links]
+      - label: Bio pop-up
+        fields: [modal, modalname, modaltext]
+      - label: Page settings
+        fields: [permalink]
+
+  openings:
+    groups:
+      - label: Listing
+        hint: Open or closed, status label and card
+        open: true
+        fields: [title, open, status, icon, tag]
+      - label: Quick facts
+        open: true
+        fields: [facts, card_stipend]
+      - label: Applying
+        fields: [require_portfolio, apply_email, apply_subject, apply_cc]
+      - label: Page settings
+        fields: [permalink, description]
+
+  posts:
+    groups:
+      - label: Post
+        open: true
+        fields: [title, excerpt, categories, tags, header]
+      - label: Page settings
+        fields: [permalink, layout, description]

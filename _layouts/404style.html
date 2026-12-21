@@ -1,0 +1,32 @@
+---
+layout: default
+---
+
+{% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
+{% include page__hero.html %}
+{% elsif page.header.video.id and page.header.video.provider %}
+{% include page__hero_video.html %}
+{% endif %}
+
+
+<div id="main" role="main" style="margin-top: 0px;">
+
+    <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+        <div class="page__inner-wrap">
+            <section class="page__content" itemprop="text" style="text-align:center;">
+                <h1>404</h1> 
+                Page not found!
+                <br/>:(
+                {{ content | replace: '<img ', '<img loading="lazy" ' | replace: 'loading="lazy" loading="lazy"', 'loading="lazy"' }}
+            </section>
+            <footer class="page__meta">
+                {% if site.data.ui-text[site.locale].meta_label %}
+                <h4 class="page__meta-title">{{ site.data.ui-text[site.locale].meta_label }}</h4>
+                {% endif %}
+                {% include page__taxonomy.html %}
+            </footer>
+        </div>
+    </article>
+
+</div>
+

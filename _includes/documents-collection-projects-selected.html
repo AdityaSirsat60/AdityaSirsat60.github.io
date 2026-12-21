@@ -1,0 +1,11 @@
+{% assign entries = site[include.collection] %}
+
+{% assign entries = entries | sort: 'date' | reverse %}
+
+
+
+{%- for post in entries -%}
+{% assign flag = post.selected | append: "" %}{% if flag == "true" and post.type != "course" %}
+  {% include projects-single-selected.html %}
+{% endif %}
+{%- endfor -%}

@@ -1,0 +1,27 @@
+{% assign entries = site[include.collection] %}
+
+{% if include.sort_by == 'title' %}
+  {% if include.sort_order == 'reverse' %}
+    {% assign entries = entries | sort: 'title' | reverse %}
+  {% else %}
+    {% assign entries = entries | sort: 'title' %}
+  {% endif %}
+{% elsif include.sort_by == 'date' %}
+  {% if include.sort_order == 'reverse' %}
+    {% assign entries = entries | sort: 'date' | reverse %}
+  {% else %}
+    {% assign entries = entries | sort: 'date' %}
+  {% endif %}
+{% endif %}
+
+{% assign entries = entries | sort: 'date' | reverse %}
+
+{% comment %} Group by year so unpublished papers (no date) stay within their year instead of jumping to the top. {% endcomment %}
+{% assign years = entries | map: 'year' | compact | uniq | sort | reverse %}
+{%- for year in years -%}
+{%- for post in entries -%}
+{% if post.publication == "yes" and post.year == year %}
+  {% include publications-single.html %}
+{% endif %}
+{%- endfor -%}
+{%- endfor -%}

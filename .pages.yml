@@ -1,0 +1,847 @@
+# ==========================================================================
+# Editor forms for Pages CMS (https://pagescms.org) and for the local
+# IMXD Site Studio (studio/Start Studio.bat). Both read this file.
+#
+# Sign in at https://app.pagescms.org with GitHub and open this repository to
+# edit the site in a browser. Each save is a commit, and GitHub Pages rebuilds
+# the site a minute or two later.
+#
+# Notes for whoever edits this file:
+# - Yes/no flags on this site are the STRINGS "yes"/"no" or "true"/"false"
+#   (the templates compare against strings), so they are `select` fields here,
+#   not `boolean`. Only openings use real true/false.
+# - settings.content.merge keeps front-matter keys that are not listed below
+#   (galleries, layout, custom fields...). Without it, saving would delete them.
+# ==========================================================================
+
+settings:
+  content:
+    merge: true
+
+media:
+  - name: images
+    label: Images
+    input: assets/img
+    output: /assets/img
+    categories: [image]
+  - name: documents
+    label: Documents (PDFs)
+    input: assets/documents
+    output: /assets/documents
+    categories: [document]
+
+content:
+
+  # ------------------------------------------------------------------------
+  # Site settings (data files)
+  # ------------------------------------------------------------------------
+  - name: site_settings
+    label: Site settings
+    type: group
+    items:
+
+      - name: theme
+        label: Colours and fonts
+        type: file
+        path: _data/theme.yml
+        format: yaml
+        fields:
+          - name: colors
+            label: Colours
+            type: object
+            fields:
+              - { name: primary, label: Primary (lab green), type: string, default: "#008055", description: "Leave blank for the standard colour (#008055)" }
+              - { name: secondary, label: Secondary (yellow), type: string, default: "#FFD650", description: "Leave blank for the standard colour (#FFD650)" }
+              - { name: highlight, label: Highlight background, type: string, default: "#ffeaa7", description: "Leave blank for the standard colour (#ffeaa7)" }
+              - { name: accent, label: Accent (awards gold), type: string, default: "#cc9200", description: "Leave blank for the standard colour (#cc9200)" }
+              - { name: accent_tint, label: Accent background, type: string, default: "#fbf6e9", description: "Leave blank for the standard colour (#fbf6e9)" }
+              - { name: surface, label: "Light grey surface (nav bar, cards)", type: string, default: "#f5f5f5", description: "Leave blank for the standard colour (#f5f5f5)" }
+              - { name: text, label: Body text, type: string, default: "#121617", description: "Leave blank for the standard colour (#121617)" }
+              - { name: background, label: Page background, type: string, default: "#ffffff", description: "Leave blank for the standard colour (#ffffff)" }
+          - name: fonts
+            label: Fonts
+            type: object
+            fields:
+              - { name: body, label: Body font, type: string, description: "CSS font-family, e.g. \"Open Sans\", sans-serif. Leave blank for the default." }
+              - { name: headings, label: Headings font, type: string, description: "Leave blank to use the body font." }
+
+      - name: homepage
+        label: Homepage
+        type: file
+        path: _data/homepage.yml
+        format: yaml
+        fields:
+          - name: blocks
+            label: Blocks (top to bottom)
+            description: The homepage, top to bottom. Each block has a type and its own settings. The top menu and footer are the same on every page.
+            type: block
+            list: true
+            blockKey: type
+            blocks:
+              - name: banner_360
+                label: 360° banner
+                description: Slowly turning 360° images. Only one per page.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: seconds_per_image, label: Seconds per image, type: number, default: 7, description: "Default: 7" }
+                  - { name: spin_seconds, label: Seconds per full rotation, type: number, default: 500, description: "Default: 500" }
+                  - name: images
+                    label: 360° images (in order)
+                    type: object
+                    list:
+                      collapsible:
+                        collapsed: true
+                        summary: '{index}. {title}'
+                    fields:
+                      - { name: image, label: Image (2:1 equirectangular), type: image }
+                      - { name: title, label: Title, type: string }
+              - name: image_banner
+                label: Image banner
+                description: A full-width picture, optionally a link.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: image, label: Picture, type: image }
+                  - { name: alt, label: Description for screen readers, type: string }
+                  - { name: height, label: Height in pixels, type: number, description: "Leave empty to show the whole picture. A height crops it to fit." }
+                  - { name: link, label: Link, type: string, description: "Optional: where a click on the picture goes." }
+                  - { name: caption, label: Caption, type: string, description: "Optional: small text in the bottom corner." }
+              - name: text
+                label: Text
+                description: A heading and text. The first text block's heading is the page heading.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: title, label: Heading, type: string }
+                  - { name: text, label: Text, type: text, description: "Markdown: [link text](https://...), **bold**. A blank line starts a new paragraph." }
+              - name: focus_blocks
+                label: Focus blocks
+                description: Short title and text pairs, side by side.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - name: items
+                    label: Focus blocks
+                    type: object
+                    list: true
+                    fields:
+                      - { name: title, type: string }
+                      - { name: text, type: string }
+              - name: recognitions
+                label: Recognitions bar
+                description: Rotating awards and selections from projects and activities.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: from_year, label: Show recognitions from this year on, type: number, default: 2024, description: "Default: 2024" }
+              - name: video
+                label: Video
+                description: A Vimeo or YouTube video.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: title, label: Heading, type: string, description: "Optional." }
+                  - name: provider
+                    label: Site
+                    type: select
+                    default: vimeo
+                    options:
+                      values:
+                        - { value: vimeo, label: Vimeo }
+                        - { value: youtube, label: YouTube }
+                  - { name: id, label: Video ID, type: string, description: "The part of the address after vimeo.com/ or youtube.com/watch?v= (for an unlisted Vimeo video, e.g. 1034737680?h=9c27d8d19d)." }
+              - name: buttons
+                label: Buttons
+                description: A row of buttons linking to other pages.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - name: buttons
+                    label: Buttons
+                    type: object
+                    list: true
+                    fields:
+                      - { name: label, type: string }
+                      - { name: url, label: Link, type: string }
+              - name: featured_projects
+                label: Featured projects
+                description: Grey band with the projects ticked "Featured project", the student projects card and buttons.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - { name: title, type: string, default: "Featured Projects" }
+                  - name: student_projects_card
+                    label: Student projects card (always last)
+                    type: object
+                    fields:
+                      - { name: enabled, label: Show this card, type: boolean, default: true }
+                      - { name: title, type: string, default: "Student Projects" }
+                      - { name: excerpt, type: string, default: "Projects from all the course showcases" }
+                      - { name: url, label: Link, type: string, default: /student-projects }
+                      - { name: image, type: image, default: /assets/img/projects/student_projects_thumb.jpg }
+                      - { name: tags, type: string, list: true }
+                  - name: buttons
+                    label: Buttons ("All ..." is added in front)
+                    type: object
+                    list: true
+                    fields:
+                      - { name: label, type: string }
+                      - { name: url, label: Link, type: string }
+              - name: updates_and_courses
+                label: Updates and courses
+                description: Two columns, from Lists › Updates and Courses.
+                type: object
+                fields:
+                  - { name: hidden, label: Hidden, type: boolean, default: false }
+                  - name: updates
+                    label: Updates column
+                    type: object
+                    fields:
+                      - { name: enabled, label: Show, type: boolean, default: true }
+                      - { name: title, type: string, default: "Updates" }
+                      - { name: count, label: How many to show, type: number, default: 4, description: "Default: 4" }
+                      - { name: all_link, label: '"All" link', type: string, default: /updates/ }
+                  - name: courses
+                    label: Courses column
+                    type: object
+                    fields:
+                      - { name: enabled, label: Show, type: boolean, default: true }
+                      - { name: title, type: string, default: "Courses" }
+                      - { name: count, label: How many to show, type: number, default: 4, description: "Default: 4" }
+                      - { name: all_link, label: '"All" link', type: string, default: /courses }
+
+      - name: navigation
+        label: Top navigation
+        type: file
+        path: _data/navigation.yml
+        format: yaml
+        fields:
+          - name: main
+            label: Menu items
+            type: object
+            list: true
+            fields:
+              - { name: title, type: string }
+              - { name: url, label: Link (leave blank for a dropdown), type: string }
+              - name: sublinks
+                label: Dropdown links
+                type: object
+                list: true
+                fields:
+                  - { name: title, type: string }
+                  - { name: url, label: Link, type: string }
+
+      - name: footer
+        label: Footer
+        type: file
+        path: _data/footer.yml
+        format: yaml
+        fields:
+          - name: links
+            label: Text links
+            type: object
+            list: true
+            fields:
+              - { name: title, type: string }
+              - { name: url, label: Link, type: string }
+              - name: break_after
+                label: Start a new row after this link
+                type: select
+                options:
+                  values:
+                    - { value: desktop, label: On computers }
+                    - { value: mobile, label: On phones }
+          - name: social
+            label: Social icons
+            type: object
+            list: true
+            fields:
+              - { name: title, type: string }
+              - { name: url, label: Link, type: string }
+              - { name: icon, label: Font Awesome icon class, type: string, description: "e.g. fab fa-instagram" }
+          - { name: copyright_name, label: Copyright name (blank = site title), type: string }
+          - { name: show_credits, label: Show "Powered by Jekyll..." line, type: boolean, default: true }
+
+  # ------------------------------------------------------------------------
+  # Homepage lists (data files)
+  # ------------------------------------------------------------------------
+  - name: lists
+    label: Updates and lists
+    type: group
+    items:
+
+      - name: updates
+        label: Updates
+        type: file
+        path: _data/updates.yml
+        format: yaml
+        fields:
+          - name: main
+            label: Updates (newest first)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields: &update_fields
+              - { name: title, type: string }
+              - { name: date, type: string, description: DD/MM/YYYY }
+              - name: active
+                label: Show
+                type: select
+                default: "yes"
+                options: { values: ["yes", "no"] }
+              - { name: content, label: Short description, type: string }
+              - { name: link, type: string }
+              - { name: teaser, label: Thumbnail, type: image }
+              - name: fullpage
+                label: Title links to the page
+                type: select
+                default: "yes"
+                options: { values: ["yes", "no"] }
+
+      - name: courses
+        label: Courses
+        type: file
+        path: _data/courses.yml
+        format: yaml
+        fields:
+          - name: main
+            label: Courses and showcases (newest first)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields: *update_fields
+
+      - name: people_page
+        label: People page sections
+        type: file
+        path: _data/people_page.yml
+        format: yaml
+        fields:
+          - name: sections
+            label: Sections (top to bottom)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title} ({role})'
+            fields:
+              - { name: title, type: string }
+              - { name: role, label: Show people with this role, type: string, description: "e.g. team, student, faculty, past-researcher, past-student, past-intern" }
+              - name: style
+                type: select
+                default: card
+                options:
+                  values:
+                    - { value: team, label: Large cards (research team) }
+                    - { value: card, label: Cards with position }
+                    - { value: compact, label: Small photo and name }
+              - name: order
+                type: select
+                default: newest-first
+                options:
+                  values:
+                    - { value: newest-first, label: Newest first (by date) }
+                    - { value: oldest-first, label: Oldest first }
+
+  # ------------------------------------------------------------------------
+  # Collections (one file per entry)
+  # ------------------------------------------------------------------------
+  - name: projects
+    label: Projects
+    type: collection
+    path: _projects
+    view:
+      fields: [title, year, active]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: excerpt, label: Short description, type: string }
+      - { name: description, label: SEO description, type: text }
+      - { name: date, label: Sort date (YYYYMMDD), type: string, description: "Newer dates are listed first" }
+      - name: active
+        default: "yes"
+        label: Published
+        type: select
+        options: { values: ["yes", "no"] }
+      - { name: tags, type: string, description: "Space-separated, e.g. VR Research. Use hyphens inside a tag: VR-Film" }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Thumbnail, type: image }
+          - { name: image, label: Full-width header picture (rarely used), type: image }
+      - { name: banner_image1, label: Banner image, type: image, description: "The wide picture under the title on the project page (Banner image component)." }
+      - { name: pano_image, label: 360° image (full-screen 360 pages), type: image }
+      - name: type
+        label: Kind of project
+        description: '"course" for student course projects shown in a showcase. Leave blank for lab projects.'
+        type: select
+        options: { values: ["course"] }
+      - { name: year, label: Showcase key (course projects), type: string, description: 'Matches showcase_projects on a showcase page, e.g. 2025_1' }
+      - { name: team, label: Team (course projects), type: string }
+      - { name: overview, label: Overview (course projects), type: text }
+      - { name: project-link, label: Project link (course projects), type: string }
+      - { name: video_provider, label: Video provider, type: string, default: youtube }
+      - { name: video_id, label: Video ID, type: string }
+      - { name: team_members, label: Team members (lab projects), type: string, description: "Separate names with |" }
+      - name: selected
+        label: Selected project
+        type: boolean
+        default: false
+        description: Shown under Selected Projects at the top of the All Projects page (lab projects).
+      - name: homepage
+        label: Featured project
+        type: boolean
+        default: false
+        description: Shown under Featured Projects on the homepage (lab projects).
+      - name: fullpage
+        default: "yes"
+        label: Has its own page
+        type: select
+        options: { values: ["yes", "no"] }
+      - name: recognition
+        type: select
+        options: { values: [award, selected] }
+      - { name: recognition_label, label: Recognition text on the card, type: string }
+      - { name: recognition_short, label: Award shown in the homepage recognitions bar, type: string }
+      - { name: recognition_highlight, label: Selection shown in the homepage recognitions bar, type: string }
+      - { name: recognition_link, type: string }
+      - { name: layout, type: string, description: '"projects" for lab project pages. Leave as is.' }
+      - { name: permalink, label: Page address, type: string }
+      - name: blocks
+        label: Page components (top to bottom)
+        description: The project page, top to bottom. Each component has a type and its own settings. Title, Team names and Banner image show the settings of the same names. "Page text" is the written text below (Page content). With no components, the page shows its title, team names, banner image and page text.
+        type: block
+        list: true
+        blockKey: type
+        blocks:
+          - name: title
+            label: Title
+            description: The project's name as the big heading. Same as the title on its card.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+          - name: team_names
+            label: Team names
+            description: The line of names under the title (Team members).
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+          - name: banner
+            label: Banner image
+            description: The wide picture under the title (Banner image).
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+          - name: page_text
+            label: Page text
+            description: The written page (Page content), with its headings, pictures and galleries.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+          - name: text
+            label: Text
+            description: A heading and paragraphs.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: title, label: Heading, type: string }
+              - { name: text, label: Text, type: text, description: "Markdown: [link text](https://...), **bold**. A blank line starts a new paragraph." }
+          - name: image
+            label: Image
+            description: One picture with a caption.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: image, label: Picture, type: image }
+              - { name: caption, label: Caption, type: string }
+              - { name: alt, label: Description for screen readers, type: string, description: "Leave empty to use the caption." }
+              - name: size
+                label: Width
+                type: select
+                default: "100%"
+                options:
+                  values:
+                    - { value: "100%", label: Full width }
+                    - { value: "75%", label: Three quarters }
+                    - { value: "50%", label: Half }
+              - { name: link, label: Link, type: string, description: "Optional: where a click on the picture goes." }
+          - name: gallery
+            label: Gallery
+            description: Several pictures side by side. Click one to see it large.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - name: images
+                label: Pictures
+                type: object
+                list: true
+                fields:
+                  - { name: image, label: Picture, type: image }
+                  - { name: caption, label: Caption, type: string }
+              - name: columns
+                label: Pictures per row
+                type: select
+                default: auto
+                options:
+                  values:
+                    - { value: auto, label: "Automatic (2 or 3)" }
+                    - { value: "1", label: "1" }
+                    - { value: "2", label: "2" }
+                    - { value: "3", label: "3" }
+              - { name: caption, label: Caption under the gallery, type: string }
+          - name: video
+            label: Video
+            description: A YouTube, Vimeo or Google Drive video.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - name: provider
+                label: Site
+                type: select
+                default: youtube
+                options:
+                  values:
+                    - { value: youtube, label: YouTube }
+                    - { value: vimeo, label: Vimeo }
+                    - { value: google-drive, label: Google Drive }
+              - { name: id, label: Video ID, type: string, description: "The part of the address after youtube.com/watch?v= or vimeo.com/ (for Google Drive: the id in /file/d/…/)." }
+              - { name: caption, label: Caption, type: string }
+          - name: pano
+            label: 360° view
+            description: A 360° picture that turns slowly; visitors can drag to look around.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: image, label: 360° picture (2:1 equirectangular), type: image }
+              - { name: caption, label: Caption, type: string }
+          - name: image_text
+            label: Image and text
+            description: A picture beside a heading and text.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: image, label: Picture, type: image }
+              - name: image_side
+                label: Picture on the
+                type: select
+                default: left
+                options:
+                  values:
+                    - { value: left, label: Left }
+                    - { value: right, label: Right }
+              - { name: title, label: Heading, type: string }
+              - { name: text, label: Text, type: text, description: "Markdown works." }
+          - name: quote
+            label: Quote
+            description: A highlighted quote, e.g. from a visitor or a review.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: text, label: Quote, type: text }
+              - { name: by, label: Who said it, type: string }
+          - name: buttons
+            label: Buttons
+            description: Green buttons linking to a website, trailer, paper…
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - name: buttons
+                label: Buttons
+                type: object
+                list: true
+                fields:
+                  - { name: label, label: Text on the button, type: string }
+                  - { name: url, label: Link, type: string }
+          - name: team
+            label: Team
+            description: People and their roles. With nobody listed, it shows "Team members" from the settings above.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: title, label: Heading, type: string, default: Team }
+              - name: members
+                label: People
+                type: object
+                list: true
+                fields:
+                  - { name: name, type: string }
+                  - { name: role, type: string }
+          - name: awards
+            label: Awards
+            description: The project's awards and selections. With none listed here, it shows "Recognition text on the card".
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: title, label: Heading, type: string, default: Awards and selections }
+              - { name: items, label: Awards and selections, type: string, list: true, description: "One per line, e.g. Best Project Award, India HCI 2024. Leave empty to use the card's recognition text." }
+          - name: divider
+            label: Divider
+            description: A thin line across the page.
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+          - name: html
+            label: HTML / embed
+            description: Anything else, written as HTML (an embedded map, a form, a Sketchfab model…).
+            type: object
+            fields:
+              - { name: hidden, label: Hidden, type: boolean, default: false }
+              - { name: html, label: HTML, type: code }
+      - { name: body, label: Page content, type: rich-text }
+
+  - name: showcases
+    label: Course showcases
+    type: collection
+    path: _pages/showcases
+    view:
+      fields: [title, showcase_date]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: layout, type: string, default: showcase, hidden: true }
+      - { name: permalink, label: Page address, type: string, description: "e.g. /de677-showcase-2027" }
+      - { name: excerpt, type: string }
+      - { name: description, label: SEO description, type: text }
+      - { name: showcase_projects, label: Projects key, type: string, description: "Shows projects whose year: is this value, e.g. 2027_1" }
+      - { name: showcase_label, label: Label in other showcases' lists, type: string, description: "e.g. Autumn 2027" }
+      - { name: showcase_date, label: Showcase date, type: date, options: { format: yyyy-MM-dd } }
+      - { name: pano_image, label: 360° header image, type: image }
+      - { name: filters, label: Filter buttons, type: string, list: true, description: "Project tags, e.g. VR, AR, VR Film" }
+      - name: divider
+        default: space
+        label: Under the filters
+        type: select
+        options:
+          values:
+            - { value: line, label: Green line }
+            - { value: space, label: Gap }
+      - name: extra_images
+        label: Images under the projects
+        type: object
+        list: true
+        fields:
+          - { name: image, type: image }
+          - { name: caption, type: string }
+      - { name: collection, type: string, default: projects, hidden: true }
+      - { name: entries_layout, type: string, default: grid, hidden: true }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Thumbnail, type: image }
+      - { name: body, label: Intro text, type: rich-text }
+
+  - name: publications
+    label: Publications
+    type: collection
+    path: _publications
+    view:
+      fields: [title, year]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: layout, type: string, default: publications, hidden: true }
+      - { name: authors, type: string }
+      - { name: venue, type: string }
+      - { name: year, type: string }
+      - { name: date, type: date, options: { format: yyyy-MM-dd } }
+      - { name: type, label: Kind, type: string, description: "e.g. Full Paper, Short Paper, Poster Presentation" }
+      - { name: excerpt, type: string }
+      - { name: link, label: DOI / link, type: string }
+      - { name: website, type: string }
+      - { name: PDF, label: PDF link, type: string, description: "A URL, or upload in Media > Documents and paste /assets/documents/<file>.pdf" }
+      - { name: project_title, label: Related project, type: string }
+      - { name: project_url, label: Related project link, type: string }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Thumbnail, type: image }
+      - name: publication
+        type: select
+        options: { values: ["yes", "no"] }
+        default: "yes"
+        hidden: true
+      - name: activity
+        type: select
+        options: { values: ["yes", "no"] }
+        default: "no"
+        hidden: true
+      - name: fullpage
+        default: "yes"
+        label: Has its own page
+        type: select
+        options: { values: ["yes", "no"] }
+      - name: homepage
+        type: select
+        options: { values: ["true", "false"] }
+        default: "false"
+      - { name: body, label: Page content, type: rich-text }
+
+  - name: activities
+    label: Activities
+    type: collection
+    path: _activities
+    view:
+      fields: [title, year]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: layout, type: string, default: publications, hidden: true }
+      - { name: type, label: Kind, type: string, description: "e.g. Workshop, Talk, Exhibition, Award" }
+      - { name: authors, label: People, type: string }
+      - { name: venue, type: string }
+      - { name: year, type: string }
+      - { name: date, type: date, options: { format: yyyy-MM-dd } }
+      - { name: excerpt, type: string }
+      - { name: description, label: SEO description, type: text }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Thumbnail, type: image }
+          - { name: teaser_hover, label: Thumbnail on hover, type: image }
+      - { name: pano_image, label: 360° image (full-screen 360 pages), type: image }
+      - { name: recognition_short, label: Award shown in the homepage recognitions bar, type: string }
+      - name: activity
+        type: select
+        options: { values: ["yes", "no"] }
+        default: "yes"
+        hidden: true
+      - name: publication
+        type: select
+        options: { values: ["yes", "no"] }
+        default: "no"
+        hidden: true
+      - name: fullpage
+        default: "yes"
+        label: Has its own page
+        type: select
+        options: { values: ["yes", "no"] }
+      - name: homepage
+        default: "no"
+        type: select
+        options: { values: ["true", "false", "no"] }
+      - { name: permalink, label: Page address, type: string }
+      - { name: body, label: Page content, type: rich-text }
+
+  - name: people
+    label: People
+    type: collection
+    path: _people
+    view:
+      fields: [title, roles]
+    fields:
+      - { name: title, label: Name, type: string, required: true }
+      - { name: position, type: string }
+      - name: roles
+        label: Roles
+        description: Where the person appears on the People page (see People page sections). Pick all that apply.
+        type: select
+        default: [team]
+        options:
+          multiple: true
+          values:
+            - { value: team, label: Research team }
+            - { value: student, label: Student }
+            - { value: faculty, label: Associated faculty }
+            - { value: past-researcher, label: Previous researcher }
+            - { value: past-student, label: Previous student }
+            - { value: past-intern, label: Previous intern / research staff }
+      - { name: date, label: Sort date, type: string, description: "e.g. 1 Aug 2023 or 2025-06-01. Sections list people newest or oldest first by this date." }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Photo, type: image }
+      - name: modal
+        default: "no"
+        label: Has a bio pop-up
+        type: select
+        options: { values: ["yes", "no"] }
+      - { name: modalname, label: "Pop-up ID (lowercase, no spaces)", type: string }
+      - { name: modaltext, label: Bio, type: text, description: "HTML links are allowed" }
+      - name: links
+        type: object
+        list: true
+        fields:
+          - { name: label, type: string }
+          - { name: icon, label: Font Awesome icon class, type: string, description: "e.g. fab fa-fw fa-linkedin" }
+          - { name: url, label: Link, type: string }
+      - { name: permalink, label: Page address, type: string }
+      - { name: layout, type: string, default: single, hidden: true }
+      - { name: type, type: string, default: people, hidden: true }
+      - { name: fullpage, type: string, default: "no", hidden: true }
+
+  - name: posts
+    label: Posts (updates, courses)
+    type: collection
+    path: _posts
+    view:
+      fields: [title, categories]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: excerpt, type: string }
+      - { name: description, label: SEO description, type: text }
+      - name: categories
+        default: updates
+        type: select
+        options: { values: [updates, course, workshop, calls, showcase] }
+      - { name: tags, type: string, description: Space-separated }
+      - name: header
+        type: object
+        fields:
+          - { name: teaser, label: Thumbnail, type: image }
+          - { name: image, label: Banner image, type: image }
+      - { name: layout, type: string, default: single }
+      - { name: permalink, label: Page address, type: string }
+      - { name: body, label: Content, type: rich-text }
+
+  - name: openings
+    label: Openings
+    type: collection
+    path: openings
+    exclude: [_HOW-TO.md]
+    view:
+      fields: [title, open]
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: layout, type: string, default: opening, hidden: true }
+      - { name: permalink, label: Page address, type: string }
+      - { name: description, label: SEO description, type: text }
+      - name: open
+        label: "Open: list under Current Openings"
+        type: boolean
+        default: true
+        description: "Untick to close it and move it to Past Openings. It also closes by itself the day after the apply-by date, even when ticked."
+      - name: status
+        label: Status label
+        description: "Leave empty (Automatic) for: Accepting applications while open, Shortlisting in progress once the apply-by date passes, Applications closed when not open. Any other choice replaces 'Accepting applications'."
+        type: select
+        options:
+          values:
+            - { value: accepting, label: Accepting applications }
+            - { value: shortlisting, label: Shortlisting in progress }
+            - { value: interviews, label: Interview invitations sent }
+            - { value: interviewed, label: Interviews completed }
+            - { value: selected, label: Selection emails sent }
+            - { value: announced, label: Selections announced (IRCC award openings) }
+            - { value: filled, label: Position filled }
+            - { value: closed, label: Applications closed }
+      - name: icon
+        default: vr
+        type: select
+        options: { values: [vr, 3d, design] }
+      - { name: tag, label: Card tag, type: string, description: e.g. Internship, default: Internship }
+      - name: facts
+        label: Quick facts
+        type: object
+        fields:
+          - { name: mentor, type: string }
+          - { name: duration, type: string }
+          - { name: stipend, type: string }
+          - { name: location, type: string }
+          - { name: apply_by, label: Apply by, type: date, options: { format: dd-MM-yyyy }, description: "The opening closes by itself the day after this date." }
+      - { name: card_stipend, label: Stipend wording on the card, type: string }
+      - { name: require_portfolio, label: Ask for a portfolio, type: boolean, default: true }
+      - { name: apply_email, type: string }
+      - { name: apply_subject, type: string }
+      - { name: apply_cc, type: string }
+      - { name: body, label: Content, type: rich-text }

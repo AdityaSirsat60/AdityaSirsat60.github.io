@@ -1,0 +1,147 @@
+{% comment %}
+  A project page made of components (blocks: in the project's front matter), top to bottom.
+  Each block has a type and its own settings; hidden: true leaves it out.
+  Site Studio edits these as forms (.pages.yml › projects › blocks).
+  The "page_text" block is the page's written text (the Markdown under the front matter).
+  "title", "team_names" and "banner" show the page's title, team_members and banner_image1.
+  The title sits in a <header> above the page__content section, the rest inside it,
+  so a page whose components are title, team names, banner, page text is the same
+  HTML as a project page without components.
+{% endcomment %}
+{% assign pb_open = false %}
+{% for block in page.blocks %}
+{% if block.hidden == true %}{% continue %}{% endif %}
+{% if block.type == "title" %}
+{% if pb_open %}</section>{% assign pb_open = false %}{% endif %}
+{% if page.title %}<header>
+                <h1 id="page-title" class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>
+            </header>{% endif %}
+{% continue %}
+{% endif %}
+{% unless pb_open %}<section class="page__content" itemprop="text">{% assign pb_open = true %}{% endunless %}
+{% case block.type %}
+
+{% when "team_names" %}
+{% if page.team_members %}
+<div class="">
+    <p class="project_team_members">{{ page.team_members }}</p>
+</div>
+{% endif %}
+
+{% when "banner" %}
+{% if page.banner_image1 %}
+<img src="{{ site.baseurl }}{{ page.banner_image1 }}" alt="banner_image1">
+{% endif %}
+
+{% when "page_text" %}
+{{ content | replace: '<img ', '<img loading="lazy" ' | replace: 'loading="lazy" loading="lazy"', 'loading="lazy"' }}
+
+{% when "text" %}
+<div class="project-block project-block--text">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  {{ block.text | markdownify }}
+</div>
+
+{% when "image" %}
+{% if block.image %}
+{% assign w = block.size | default: "100%" %}
+<figure class="project-block align-center" style="width:{{ w }};">
+  {% if block.link %}<a href="{{ block.link }}">{% endif %}<img loading="lazy" src="{{ block.image | relative_url }}" alt="{{ block.alt | default: block.caption | strip_html | escape }}">{% if block.link %}</a>{% endif %}
+  {% if block.caption %}<figcaption>{{ block.caption | markdownify | remove: "<p>" | remove: "</p>" }}</figcaption>{% endif %}
+</figure>
+{% endif %}
+
+{% when "gallery" %}
+{% if block.images.size > 0 %}
+{% assign cols = block.columns | default: "auto" %}
+{% if cols == "1" %}{% assign gl = "" %}{% elsif cols == "2" %}{% assign gl = "half" %}{% elsif cols == "3" %}{% assign gl = "third" %}{% elsif block.images.size == 2 %}{% assign gl = "half" %}{% elsif block.images.size >= 3 %}{% assign gl = "third" %}{% else %}{% assign gl = "" %}{% endif %}
+<figure class="project-block {{ gl }}">
+  {% for img in block.images %}{% if img.image %}
+  <a href="{{ img.image | relative_url }}"{% if img.caption %} title="{{ img.caption | strip_html | escape }}"{% endif %}><img loading="lazy" src="{{ img.image | relative_url }}" alt="{{ img.caption | strip_html | escape }}"></a>
+  {% endif %}{% endfor %}
+  {% if block.caption %}<figcaption>{{ block.caption | markdownify | remove: "<p>" | remove: "</p>" }}</figcaption>{% endif %}
+</figure>
+{% endif %}
+
+{% when "video" %}
+{% if block.id %}
+<div class="project-block">
+  {% assign video_site = block.provider | default: "youtube" %}
+  {% include video id=block.id provider=video_site %}
+  {% if block.caption %}<figcaption>{{ block.caption | markdownify | remove: "<p>" | remove: "</p>" }}</figcaption>{% endif %}
+</div>
+{% endif %}
+
+{% when "pano" %}
+{% if block.image %}
+<div class="project-block">
+<div class="vr_single">
+  <a-scene loading-screen="dotsColor: white; backgroundColor: #008055;" embedded style="margin:0px; padding:0px;" vr-mode-ui="enabled: false">
+    <a-entity rotation="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 500000; easing: linear">
+      <a-sky radius="100" rotation="0 -90 0" src="{{ block.image | relative_url }}"></a-sky>
+    </a-entity>
+  </a-scene>
+  <div class="vr_overlay"><img src="{{ '/assets/img/360/360_icon.png' | relative_url }}" alt=""></div>
+</div>
+{% if block.caption %}<figcaption>{{ block.caption | markdownify | remove: "<p>" | remove: "</p>" }}</figcaption>{% endif %}
+</div>
+{% endif %}
+
+{% when "image_text" %}
+<div class="project-block project-split{% if block.image_side == "right" %} project-split--right{% endif %}">
+  {% if block.image %}<div class="project-split__img"><img loading="lazy" src="{{ block.image | relative_url }}" alt="{{ block.alt | default: block.title | strip_html | escape }}"></div>{% endif %}
+  <div class="project-split__text">
+    {% if block.title %}<h3>{{ block.title }}</h3>{% endif %}
+    {{ block.text | markdownify }}
+  </div>
+</div>
+
+{% when "quote" %}
+{% if block.text %}
+<blockquote class="project-block">
+  {{ block.text | markdownify }}
+  {% if block.by %}<p class="project-quote__by">— {{ block.by }}</p>{% endif %}
+</blockquote>
+{% endif %}
+
+{% when "buttons" %}
+{% if block.buttons.size > 0 %}
+<p class="project-block project-buttons">
+  {% for b in block.buttons %}{% if b.label and b.url %}<a href="{{ b.url }}" class="btn btn--primary"{% if b.url contains "://" %} target="_blank" rel="noopener"{% endif %}>{{ b.label }}</a> {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+{% when "team" %}
+<div class="project-block project-block--team">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  {% if block.members.size > 0 %}
+  <ul class="project-team">
+    {% for m in block.members %}{% if m.name %}<li><strong>{{ m.name }}</strong>{% if m.role %}<span>{{ m.role }}</span>{% endif %}</li>{% endif %}{% endfor %}
+  </ul>
+  {% elsif page.team_members %}
+  <p class="project_team_members">{{ page.team_members }}</p>
+  {% endif %}
+</div>
+
+{% when "awards" %}
+{% if block.items.size > 0 %}{% assign aw_items = block.items %}{% elsif page.recognition_label %}{% assign aw_items = page.recognition_label | split: " • " %}{% else %}{% assign aw_items = "" | split: "" %}{% endif %}
+{% if aw_items.size > 0 %}
+<div class="project-block project-block--awards">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  <ul class="project-awards">
+    {% for a in aw_items %}{% if a != "" %}<li class="project-awards__item{% if a contains "Award" or a contains "Runner-up" or page.recognition == "award" and forloop.first %} project-awards__item--award{% endif %}">{% if page.recognition_link and forloop.first and block.items.size == 0 %}<a href="{{ page.recognition_link }}">{{ a }}</a>{% else %}{{ a }}{% endif %}</li>{% endif %}{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% when "divider" %}
+<hr class="project-block">
+
+{% when "html" %}
+<div class="project-block">
+{{ block.html }}
+</div>
+
+{% endcase %}
+{% endfor %}
+{% if pb_open %}</section>{% endif %}

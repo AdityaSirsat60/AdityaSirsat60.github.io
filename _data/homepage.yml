@@ -1,0 +1,104 @@
+# ==========================================================================
+# Homepage settings
+#
+# The homepage is a stack of blocks, top to bottom. Each block has a "type"
+# and its own settings. Reorder the blocks to move them, add hidden: true to
+# hide one, or copy a block to use a type twice.
+# The top menu and the footer are the same on every page (navigation.yml,
+# footer.yml), so they're not blocks here.
+#
+# Block types:
+#   banner_360          - slowly turning 360° images (only one per page)
+#   image_banner        - a full-width picture, optionally a link
+#   text                - a heading and text (Markdown)
+#   focus_blocks        - short title + text pairs (Research / Create / Share)
+#   recognitions        - rotating awards and selections bar
+#   video               - a Vimeo or YouTube video
+#   buttons             - a row of "All …" style buttons
+#   featured_projects   - grey band with featured projects and buttons
+#   updates_and_courses - Updates and Courses side by side
+# ==========================================================================
+
+blocks:
+
+  - type: banner_360
+    seconds_per_image: 7        # how long each 360° image stays before the next
+    spin_seconds: 500           # time for one full slow rotation of the image
+    # Equirectangular 360° images (2:1 ratio), shown in this order.
+    images:
+      - image: /assets/img/360/IMXD_Lab_Kulfi_360.jpg
+        title: IMXD Lab with Kulfi Collective
+      - image: /assets/img/360/IMXD_Lab_360.jpg
+        title: IMXD Lab
+      - image: /assets/img/360/360_header_D4XR_1.jpg
+        title: Design for XR 1
+      - image: /assets/img/360/360_header_D4VR_1.jpg
+        title: Design for VR 1
+      - image: /assets/img/360/360_header_ITM.jpg
+        title: Into the Manhole
+      - image: /assets/img/360/360_header_Illustration_Muskan.jpg
+        title: Illustration by Muskan
+      - image: /assets/img/360/360_header_D4XR_2.jpg
+        title: Design for XR 2
+      - image: /assets/img/360/360_header_Dragonfly.jpg
+        title: Dragonfly
+      - image: /assets/img/360/360_header_D4VR_2.jpg
+        title: Design for VR 2
+      - image: /assets/img/360/360_header_Audi.jpg
+        title: Audi
+      - image: /assets/img/360/360_header_D4XR_3.jpg
+        title: Design for XR 3
+      - image: /assets/img/360/360_header_Illustration_Navaneeth.jpg
+        title: Illustration by Navaneeth
+
+  - type: text
+    title: IMXD Lab
+    # Markdown: [link text](https://...), **bold**. A blank line starts a new paragraph.
+    text: |
+      Immersive Media Experience Design (IMXD) Lab explores Virtual Reality, Augmented Reality, Mixed Reality and VR narratives through a design perspective. The lab is part of [IDC School of Design](http://www.idc.iitb.ac.in/){:target="_blank"}, [IIT Bombay](https://www.iitb.ac.in/){:target="_blank"}.
+
+  - type: focus_blocks
+    items:
+      - title: Research
+        text: XR applications, interaction design for XR and presence in VR
+      - title: Create
+        text: VR narratives, immersive experiences and emerging media
+      - title: Share
+        text: Publications, workshops, exhibitions and outreach
+
+  # Awards and selections come from projects and activities that have
+  # recognition_short or recognition_highlight in their front matter.
+  - type: recognitions
+    from_year: 2024             # only recognitions from this year onwards are shown
+
+  - type: featured_projects
+    title: Featured Projects
+    # Projects with homepage: "true" in their front matter are shown here.
+    # This extra card is always the last one and links to all student projects.
+    student_projects_card:
+      enabled: true
+      title: Student Projects
+      excerpt: Projects from all the course showcases
+      url: /student-projects
+      image: /assets/img/projects/student_projects_thumb.jpg
+      tags: [VR, AR, MR, VR Film]
+    # Buttons under the projects. "All " is added in front of each label on wide screens.
+    buttons:
+      - label: Projects
+        url: /projects
+      - label: Publications
+        url: /publications
+      - label: Activities
+        url: /activities
+
+  - type: updates_and_courses
+    updates:
+      enabled: true
+      title: Updates
+      count: 4                  # how many active updates (from _data/updates.yml) to show
+      all_link: /updates/
+    courses:
+      enabled: true
+      title: Courses
+      count: 4                  # how many active courses (from _data/courses.yml) to show
+      all_link: /courses

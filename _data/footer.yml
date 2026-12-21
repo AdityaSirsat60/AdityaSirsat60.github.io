@@ -1,0 +1,49 @@
+# ==========================================================================
+# Footer (shown at the bottom of every page)
+#
+# links:  text links, in order. Links starting with http open in a new tab.
+#   break_after: where to start a new row after this link
+#     desktop  - new row on computers only
+#     mobile   - new row on phones only
+#     (leave out for no break)
+# social: icon links below the text links. Icons are Font Awesome 5 classes,
+#   e.g. "fab fa-instagram" (https://fontawesome.com/v5/search?m=free&s=brands)
+# ==========================================================================
+
+links:
+  - title: Projects
+    url: /projects
+  - title: Publications
+    url: /publications
+  - title: Activities
+    url: /activities
+  - title: Updates
+    url: /updates/
+    break_after: mobile
+  - title: Openings
+    url: /openings
+    break_after: desktop
+  - title: Contact
+    url: /contact
+  - title: Internal Sites
+    url: /sites
+    break_after: mobile
+  - title: IDC School of Design
+    url: http://www.idc.iitb.ac.in/
+  - title: IIT Bombay
+    url: http://www.iitb.ac.in/
+
+social:
+  - title: LinkedIn
+    url: https://www.linkedin.com/company/imxd-lab/
+    icon: fab fa-linkedin-in
+  - title: YouTube
+    url: https://www.youtube.com/channel/UCxd5Sh7w0gD1sHfzug4ChDA
+    icon: fab fa-youtube
+  - title: GitHub
+    url: https://github.com/vratidc
+    icon: fab fa-github
+
+# Shown as "© <copyright_name> <current year>". Blank uses the site title.
+copyright_name: ""
+show_credits: true   # the "Powered by Jekyll, Minimal Mistakes & A-Frame" line

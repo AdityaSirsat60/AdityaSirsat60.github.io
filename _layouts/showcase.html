@@ -1,0 +1,97 @@
+---
+layout: showcase-pano
+---
+{% comment %}
+  Course project showcase. Everything comes from the page's front matter:
+
+    title:              heading at the top
+    showcase_projects:  show projects whose `year:` has this value, e.g. "2025_1"
+    showcase_label:     how other showcases link to this one, e.g. "Autumn 2025"
+    showcase_date:      "YYYY-MM-DD", orders the "previous years" list
+    pano_image:         360° image at the top
+    filters:            filter buttons, matching project tags, e.g. [VR, AR, VR Film]
+    divider:            "line" for a green line under the filters, otherwise a gap
+    extra_images:       images under the projects, each with image: and caption:
+
+  The page body (below the front matter) is the intro text.
+  The "previous years" list is built from every other page with layout: showcase
+  and an earlier showcase_date. You don't need to maintain it by hand.
+{% endcomment %}
+
+<div>
+    <h1 id="page-title" class="page__title" style="margin-bottom: 10px;">{{ page.heading | default: page.title }}</h1>
+    <div class="showcase-intro">
+    {{ content }}
+    </div>
+
+    {% if page.filters.size > 0 %}
+    <h3>Browse Projects:</h3>
+
+    <div class="button-group filter-button-group">
+        <a class="filter-button filter-button-active" data-filter="*">All</a>
+        {% for filter in page.filters %}
+        <a class="filter-button" data-filter=".{{ filter | replace: ' & ', '-' | replace: ' ', '-' }}">{{ filter }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+{% if page.divider == "line" %}
+<hr style="height:2px;border-width:0;background-color:var(--imxd-primary);">
+{% else %}
+<br>
+{% endif %}
+
+<div class="all-projects">
+    {% include showcase-projects.html year=page.showcase_projects type=page.entries_layout %}
+</div>
+
+{% if page.extra_images.size > 0 %}
+{% for item in page.extra_images %}
+<figure class="align-center" style="width:100%;">
+  <img src="{{ item.image | relative_url }}" alt="{{ item.caption | escape }}">
+    {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
+</figure>
+{% endfor %}
+<hr style="height:2px;border-width:0;background-color:var(--imxd-primary);">
+{% endif %}
+
+{% comment %} Dates are compared as text ("YYYY-MM-DD"), so quoted and unquoted dates mix safely. {% endcomment %}
+{% assign this_date = page.showcase_date | append: "" | slice: 0, 10 %}
+{% assign showcase_keys = "" | split: "" %}
+{% for other in site.pages %}{% if other.layout == "showcase" and other.url != page.url %}{% assign other_date = other.showcase_date | append: "" | slice: 0, 10 %}{% if other_date < this_date %}{% capture key %}{{ other_date }}|{{ other.url }}|{{ other.showcase_label }}{% endcapture %}{% assign showcase_keys = showcase_keys | push: key %}{% endif %}{% endif %}{% endfor %}
+{% assign showcase_keys = showcase_keys | sort | reverse %}
+{% assign previous_count = showcase_keys.size %}
+{% capture previous_links %}{% for key in showcase_keys %}{% assign parts = key | split: "|" %}
+    • <a href="{{ parts[1] | relative_url }}" target="_blank">Showcase {{ parts[2] }}</a><br>{% endfor %}{% endcapture %}
+{% if previous_count > 0 %}
+<p>See course outcomes from the previous year{% if previous_count > 1 %}s{% endif %}:<br>{{ previous_links }}<br>
+</p>
+{% endif %}
+
+<script>
+    // init Isotope
+    var $grid = $('.all-projects').isotope({
+        itemSelector: '.course_project_grid__item',
+        percentPosition: true,
+
+        layoutMode: 'fitRows',
+        fitRows: {
+            gutter: 10
+        }
+
+    });
+    // filter items on button click
+    $('.filter-button-group').on('click', 'a', function() {
+        var filterValue = $(this).attr('data-filter');
+        $grid.isotope({
+            filter: filterValue
+        });
+    });
+    $('.button-group a.filter-button').on('click', function() {
+        $('.button-group a.filter-button').removeClass('filter-button-active');
+        $(this).addClass('filter-button-active');
+    });
+
+</script>

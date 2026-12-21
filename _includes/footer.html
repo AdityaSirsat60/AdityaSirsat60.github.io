@@ -1,0 +1,40 @@
+{% comment %}
+  Footer links come from _data/footer.yml. Edit them there, not here.
+
+  Rows: a link with break_after: desktop / mobile starts a new row after it on that screen size.
+  Bullets show between links on the same row. On phones, a bullet right after a mobile break
+  is hidden by CSS. A bullet right after a desktop break gets footer-sep--mobile, so it shows
+  only on phones (where those two links share a row).
+{% endcomment %}
+<div class="page__footer-links">
+{%- for link in site.data.footer.links -%}
+  {%- unless forloop.first -%}
+    {%- if previous_break == "desktop" -%}<span class="footer-sep footer-sep--mobile" aria-hidden="true">•</span>
+    {%- else -%}<span class="footer-sep" aria-hidden="true">•</span>{%- endif -%}
+  {%- endunless -%}
+  <a href="{{ link.url }}"{% if link.url contains "://" %} target="_blank"{% endif %}>{{ link.title }}</a>
+  {%- if link.break_after -%}<span class="footer-break footer-break--{{ link.break_after }}" aria-hidden="true"></span>{%- endif -%}
+  {%- assign previous_break = link.break_after -%}
+{%- endfor -%}
+</div>
+
+<br>
+
+<div class="page__footer-follow">
+{%- for link in site.data.footer.social %}
+{% unless forloop.first %}<span class="footer-sep" aria-hidden="true">•</span>{% endunless %}<a href="{{ link.url }}" target="_blank" itemprop="sameAs" rel="nofollow noopener noreferrer" title="{{ link.title }}">
+	<i class="{{ link.icon }} fa-fw" aria-hidden="true"></i>
+</a>
+{%- endfor %}
+</div>
+
+<br>
+
+<div class="page__footer-copyright">&copy; {{ site.data.footer.copyright_name | default: site.name | default: site.title }} {{ site.time | date: '%Y' }}
+
+</div>
+{% unless site.data.footer.show_credits == false %}
+<div class="page__footer-credits">
+    {{ site.data.ui-text[site.locale].powered_by | default: "Powered by" }} <a href="https://jekyllrb.com" target="_blank" rel="nofollow">Jekyll</a>, <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" target="_blank" rel="nofollow">Minimal Mistakes</a> &amp; <a href="https://aframe.io/" target="_blank" rel="nofollow">A-Frame</a>.
+</div>
+{% endunless %}

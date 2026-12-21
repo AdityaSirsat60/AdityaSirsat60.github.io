@@ -1,0 +1,12 @@
+{
+  "name": "imxd-site-studio",
+  "private": true,
+  "description": "Local editor for the IMXD Lab website. Run: npm start (from this folder) or double-click Start Studio.bat",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  }
+}

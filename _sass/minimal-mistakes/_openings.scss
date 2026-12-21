@@ -1,0 +1,772 @@
+/* ==========================================================================
+   Current Openings — listing page (/openings)
+   ========================================================================== */
+
+/* Scoped via the `classes: openings-index` front-matter hook (see _pages/main/openings.md).
+   #page-title is the theme's global title id, shared by every `single`-layout page —
+   overriding it unscoped here would resize every other page's title too. */
+.openings-index #page-title {
+  font-size: 28px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Expanding a Past Openings card can push the page past the viewport
+   height, making the browser's scrollbar appear and shift the whole page
+   sideways. Reserving its space permanently avoids that jump. */
+.openings-index {
+  scrollbar-gutter: stable;
+}
+
+.openings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 64px;
+}
+
+/* #page-title's bottom margin is zeroed above, so the list that sits
+   directly under it needs its own gap. Past Openings has its own heading. */
+.openings-list:first-child {
+  margin-top: 32px;
+}
+
+.openings-past-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b7075;
+  margin: 40px 0 16px;
+  padding-top: 32px;
+  border-top: 1px solid #e5e7e9;
+}
+
+/* !important + explicit :visited/:active states are required here — the theme's
+   own a:visited rule (see _base.scss) is more specific than a plain .opening-card
+   rule and will otherwise underline/recolor a previously-clicked card. */
+.opening-card,
+.opening-card:visited,
+.opening-card:hover,
+.opening-card:active,
+.opening-card * {
+  text-decoration: none !important;
+  color: inherit;
+}
+
+.opening-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #e5e7e9;
+  border-radius: 14px;
+  padding: 20px 24px;
+  background: #fff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.opening-card:hover {
+  transform: translateY(-3px);
+  border-color: #d8dfdc;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+}
+
+.opening-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e9f4f0;
+  color: #087f5b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.opening-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.opening-summary-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.opening-type-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #087f5b;
+  background: #e9f4f0;
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 6px;
+}
+
+.opening-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.opening-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opening-meta span {
+  font-size: 12px;
+  color: #40474d;
+  background: #f4f5f5;
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+
+.opening-chevron {
+  flex: 0 0 auto;
+  color: #087f5b;
+  font-size: 18px;
+  transition: transform 0.18s ease;
+}
+
+.opening-card:hover .opening-chevron {
+  transform: translateX(4px);
+}
+
+/* Closed openings stay listed (so the link still works and the project is
+   visible) but read as visually inactive at a glance — muted, no hover
+   lift, grayscale icon — rather than looking identical to an open one with
+   only the small status pill differing. */
+.opening-card--closed {
+  background: #fafafa;
+  border-color: #ebebeb;
+  cursor: default;
+  display: block;
+  padding: 0;
+}
+
+/* Past openings are a <details> — collapsed to just the title, expanding
+   on click to reveal the duration/stipend/deadline/status pills. */
+.opening-card--closed summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.opening-card--closed summary::-webkit-details-marker {
+  display: none;
+}
+
+.opening-card--closed summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #9aa0a6;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.opening-card--closed[open] summary::after {
+  content: "\2212";
+}
+
+.opening-card--closed .opening-summary-text h2 {
+  margin-bottom: 0;
+}
+
+.opening-card--closed .opening-meta {
+  padding: 0 24px 20px 86px;
+}
+
+@media (max-width: 600px) {
+  .opening-card--closed .opening-meta {
+    padding-left: 24px;
+  }
+}
+
+.opening-card--closed:hover {
+  transform: none;
+  border-color: #ebebeb;
+  box-shadow: none;
+}
+
+.opening-card--closed .opening-icon {
+  background: #eee;
+  color: #9aa0a6;
+}
+
+.opening-card--closed .opening-type-tag {
+  color: #8a8f94;
+  background: #eee;
+}
+
+.opening-card--closed h2 {
+  color: #6b7075;
+}
+
+.opening-card--closed .opening-chevron {
+  color: #c4c8cc;
+}
+
+.opening-card--closed:hover .opening-chevron {
+  transform: none;
+}
+
+.opening-closed-tag {
+  color: #8a3b2f !important;
+  background: #fbeae7 !important;
+  font-weight: 600;
+}
+
+.openings-closing {
+  border-top: 1px solid #e5e7e9;
+  padding-top: 32px;
+  max-width: 680px;
+}
+
+/* Only needed when this is the very first thing on the page (no preceding
+   sibling to collapse margins with) — otherwise the gap above it is set
+   by whatever comes before (see .openings-list), not by this element. */
+.openings-closing:first-child {
+  margin-top: 24px;
+}
+
+.openings-closing h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.openings-closing p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #70757a;
+  margin: 0;
+}
+
+.openings-closing p + p {
+  margin-top: 10px;
+}
+
+.openings-closing p a {
+  color: #087f5b;
+  font-weight: 600;
+}
+
+.openings-closing + .openings-closing {
+  margin-top: 32px;
+}
+
+@media (max-width: 600px) {
+  .opening-card:not(.opening-card--closed) {
+    position: relative;
+    padding-right: 44px;
+  }
+
+  .opening-chevron {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+}
+
+
+/* ==========================================================================
+   Current Openings — detail page (/openings/<slug>)
+   ========================================================================== */
+
+/* Named .opening-detail (not .opening-card) deliberately — the listing page above
+   already uses .opening-card for its own, differently-structured link rows. Reusing
+   that name here would collide once both are compiled into one global stylesheet. */
+.opening-detail {
+  max-width: 760px;
+  border: 1px solid #e5e7e9;
+  border-radius: 16px;
+  padding: 36px 40px;
+  background: #fff;
+  box-shadow: 0 7px 24px rgba(0, 0, 0, 0.04);
+}
+
+.opening-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #087f5b;
+  background: #e9f4f0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin-bottom: 14px;
+}
+
+.opening-title {
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #121617;
+  max-width: 680px;
+  margin: 0 0 24px;
+}
+
+// Each fact takes the width it needs, so short ones leave room for longer ones like the location.
+.opening-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 0;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 28px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  stroke: #087f5b;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The compensation icon uses an actual ₹ glyph rather than a hand-drawn
+   path, so it needs a filled (not stroked) circle and text. */
+.stat-icon-rupee circle {
+  stroke: #087f5b;
+}
+
+.stat-icon-rupee text {
+  fill: #087f5b;
+  stroke: none;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.stat div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7075;
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3136;
+}
+
+.opening-detail .opening-lede {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #40474d;
+  margin: 0 0 32px;
+}
+
+.opening-detail h2 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 32px 0 12px;
+  color: #087f5b;
+}
+
+.opening-detail p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #40474d;
+  margin: 0 0 12px;
+}
+
+.opening-detail p a {
+  color: #087f5b;
+  font-weight: 600;
+}
+
+.opening-detail ul {
+  padding-left: 20px;
+  color: #40474d;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.opening-detail ul li + li {
+  margin-top: 8px;
+}
+
+.opening-detail .opening-eligibility-note {
+  font-size: 15px;
+  color: #70757a;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.opening-detail .opening-portal-note {
+  font-size: 15px;
+  color: #70757a;
+  margin: 8px 0 0;
+}
+
+.opening-detail .opening-portal-note a {
+  color: #087f5b;
+  font-weight: 600;
+}
+
+.opening-apply-btn,
+.opening-apply-btn:visited,
+.opening-apply-btn:hover,
+.opening-apply-btn:active {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.opening-apply-btn {
+  display: inline-block;
+  background: #087f5b;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  margin-top: 24px;
+}
+
+.opening-apply-note {
+  font-size: 14px;
+  color: #40474d;
+  margin: 20px 0 0;
+}
+
+.opening-apply-note + .opening-apply-btn {
+  margin-top: 10px;
+}
+
+.opening-apply-btn:hover {
+  background: #066a4c;
+}
+
+.opening-apply-btn:focus-visible {
+  outline: 2px solid #087f5b;
+  outline-offset: 3px;
+}
+
+/* Closed detail pages keep the deadline visible as-is, but mute the
+   branded green tag pill and replace the apply button with a plainly
+   non-interactive notice, so the page still reads as "this one's done". */
+.opening-detail--closed .opening-tag {
+  color: #8a8f94;
+  background: #eee;
+}
+
+.opening-closed-note {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #70757a;
+  background: #f4f5f5;
+  border: 1px dashed #d8dfdc;
+  border-radius: 8px;
+  padding: 12px 22px;
+  margin-top: 24px;
+}
+
+.opening-fit-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.opening-fit-list li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 15px;
+}
+
+.opening-fit-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e9f4f0;
+}
+
+.opening-fit-list li::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  width: 8px;
+  height: 5px;
+  border-left: 2px solid #087f5b;
+  border-bottom: 2px solid #087f5b;
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 700px) {
+  .opening-detail {
+    padding: 28px 22px;
+  }
+  .opening-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+// The tag at the top links to the openings list, but keeps its pill look.
+a.opening-tag,
+a.opening-tag:visited {
+  text-decoration: none !important;
+}
+
+a.opening-tag:hover {
+  background: #d6ebe3;
+  text-decoration: none !important;
+}
+
+// Apply on the left, a small "See all openings" on the right, lined up along the bottom.
+.opening-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+
+  .opening-apply-btn {
+    margin: 0;
+  }
+
+  // On phones, "See all openings" always sits on its own line under Apply.
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.opening-actions:only-child,
+.opening-actions a.opening-all-btn:only-child {
+  margin-left: auto;
+}
+
+a.opening-all-btn,
+a.opening-all-btn:visited {
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #087f5b;
+  background: transparent;
+  border: 1.5px solid #087f5b;
+  border-radius: 6px;
+  text-decoration: none !important;
+}
+
+a.opening-all-btn:hover {
+  color: #fff;
+  background: #087f5b;
+  text-decoration: none !important;
+}
+
+// "Applications closed" sits next to the label on collapsed past openings, so it's visible before expanding.
+.opening-summary-text .opening-closed-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+
+
+/* Status label on opening cards and detail pages (set by `status` in each
+   opening's front matter; see _includes/opening-state.html).
+   Green = open (accepting), amber = selection in progress,
+   grey = finished (closed, selections announced, selection emails sent, filled). */
+.opening-status {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  border-radius: 999px;
+}
+
+.opening-status--accepting {
+  color: #087f5b;
+  background: #e6f4ee;
+}
+
+.opening-status--shortlisting,
+.opening-status--interviews,
+.opening-status--interviewed {
+  color: #8a6400;
+  background: #fbf3dc;
+}
+
+// Finished: neutral grey ("done", not "something went wrong").
+.opening-status--closed,
+.opening-status--announced,
+.opening-status--selected,
+.opening-status--filled {
+  color: #5f6670;
+  background: #eceef0;
+}
+
+/* The opening layout renders both the open and closed notes and hides one with
+   the `hidden` attribute; the display rules above would otherwise override it. */
+.opening-closed-note[hidden],
+.opening-apply-note[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Openings list on phones (600px and narrower)
+   Compact cards: no icon, smaller title, and the tag and status as plain
+   text instead of pills.
+   Desktop is unchanged.
+   ========================================================================== */
+@media (max-width: 600px) {
+  .openings-list {
+    gap: 10px;
+  }
+
+  .opening-card .opening-icon {
+    display: none;
+  }
+
+  .opening-card,
+  .opening-card--closed summary {
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+  }
+
+  .opening-card--closed {
+    padding: 0;
+  }
+
+  .opening-card--closed .opening-meta {
+    padding: 0 16px 14px;
+  }
+
+  .page__content .opening-card h2 {
+    margin: 2px 0 0;
+    padding-bottom: 0;
+    border-bottom: none; // the theme underlines content headings
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .opening-card:not(.opening-card--closed) h2 {
+    margin-bottom: 8px;
+  }
+
+  // Tag and status: plain small text instead of pills.
+  .opening-summary-text .opening-type-tag,
+  .opening-summary-text .opening-status {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    background: none !important;
+    border-radius: 0;
+  }
+
+  .opening-summary-text .opening-type-tag {
+    color: #8a8f94;
+  }
+
+  // Tag and status share a line when they fit, separated by a little space
+  // (no dot, so a status that wraps onto the next line starts cleanly).
+  .opening-summary-text .opening-type-tag {
+    margin-right: 10px;
+  }
+
+  .opening-summary-text .opening-status {
+    white-space: nowrap; // keep "Shortlisting in progress" together if it wraps
+  }
+
+  .opening-meta span {
+    font-size: 11.5px;
+  }
+}
+
+/* An empty Current Openings list (no open positions) takes no space, so the
+   "no open positions" line sits right under the page title. */
+#openings-current:not(:has(.opening-card)) {
+  display: none;
+}
+
+.page__content p.openings-none {
+  margin: 16px 0 32px;
+}
+
+/* Phones: tighter spacing between the page sections. */
+@media (max-width: 600px) {
+  .openings-index .page__title,
+  .openings-index #page-title {
+    margin-bottom: 0.5em;
+  }
+
+  .openings-list {
+    margin-bottom: 32px;
+  }
+
+  .page__content p.openings-none {
+    margin: 12px 0 24px;
+  }
+
+  .openings-closing {
+    padding-top: 20px;
+  }
+
+  .openings-closing + .openings-closing {
+    margin-top: 20px;
+  }
+
+  .openings-closing p {
+    font-size: 14px;
+    margin-bottom: 0.6em;
+  }
+
+  .openings-past-title {
+    margin: 24px 0 12px;
+    padding-top: 20px;
+  }
+}

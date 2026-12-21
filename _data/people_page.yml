@@ -1,0 +1,39 @@
+# ==========================================================================
+# People page (/people): its sections, top to bottom
+#
+# Everyone is one file in _people/. A person shows in every section whose role
+# is in their `roles:` list, e.g.  roles: [past-student, past-intern]
+#
+#   role:   team | student | faculty | past-researcher | past-student | past-intern
+#           (or any new tag you give people)
+#   style:  team    - large cards, used for the research team
+#           card    - cards with photo, name and position
+#           compact - small photo + name, linking to the person's first link
+#   order:  newest-first (by date) | oldest-first
+# ==========================================================================
+
+sections:
+  - title: Research Team
+    role: team
+    style: team
+    order: oldest-first
+  - title: Students
+    role: student
+    style: card
+    order: newest-first
+  - title: Associated Faculty Members
+    role: faculty
+    style: card
+    order: newest-first
+  - title: Previous Researchers
+    role: past-researcher
+    style: card
+    order: newest-first
+  - title: Previous Students
+    role: past-student
+    style: compact
+    order: newest-first
+  - title: Previous Interns & Research Staff
+    role: past-intern
+    style: compact
+    order: newest-first

@@ -1,0 +1,34 @@
+{% comment %}
+  One section of the People page: everyone in _people/ whose `roles:` include include.role.
+  Sections are set in _data/people_page.yml.
+    role=   the tag to show, e.g. "past-intern"
+    style=  team | card | compact
+    order=  newest-first | oldest-first
+    type=   the page's entries layout (grid)
+{% endcomment %}
+{% assign entries = site.people | sort: 'date' %}
+{% if include.order != "oldest-first" %}{% assign entries = entries | reverse %}{% endif %}
+{% if include.style == "compact" %}
+<div class="pastmembergrid">
+    {%- for post in entries -%}
+    {%- if post.roles contains include.role -%}
+    {%- assign person_link = post.links | first -%}
+    <div class="pastmemberholder">
+        <div class="pastmemberitem">
+            <a href="{{ person_link.url }}" target="_blank">
+                <div class="people__item-teaser" style='background-image: 
+        url({{ site.baseurl }}{{ post.header.teaser }}); background-size: cover;background-position: center;'></div>
+                <h2>{{ post.title }}</h2>
+            </a>
+        </div>
+    </div>
+    {%- endif -%}
+    {% endfor %}
+</div>
+{% else %}
+{%- for post in entries -%}
+{% if post.roles contains include.role %}
+  {% if include.style == "team" %}{% include people-single.html type=include.type %}{% else %}{% include students-single.html type=include.type %}{% endif %}
+{% endif %}
+{%- endfor -%}
+{% endif %}

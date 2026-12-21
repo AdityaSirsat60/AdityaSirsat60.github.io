@@ -1,0 +1,14 @@
+# ==========================================================================
+# Standard theme values. Used whenever a value in _data/theme.yml is blank.
+# Change the colours in theme.yml, not here: this file is the fallback.
+# ==========================================================================
+
+colors:
+  primary: "#008055"
+  secondary: "#FFD650"
+  highlight: "#ffeaa7"
+  accent: "#cc9200"
+  accent_tint: "#fbf6e9"
+  surface: "#f5f5f5"
+  text: "#121617"
+  background: "#ffffff"

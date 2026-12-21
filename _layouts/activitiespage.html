@@ -1,0 +1,11 @@
+---
+layout: default
+---
+
+<div id="main" role="main">
+
+    <div class="activities">
+        {{ content | replace: '<img ', '<img loading="lazy" ' | replace: 'loading="lazy" loading="lazy"', 'loading="lazy"' }}
+    </div>
+
+</div>

@@ -1,0 +1,8 @@
+{% comment %} Focus blocks on the homepage: include.items, from a focus_blocks block in _data/homepage.yml. {% endcomment %}
+{% if include.items.size > 0 %}
+<div class="home-focus">
+  {% for block in include.items %}
+  <div><strong>{{ block.title }}</strong><span>{{ block.text }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}

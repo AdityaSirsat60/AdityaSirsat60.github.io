@@ -1,0 +1,21 @@
+# ==========================================================================
+# Site theme: colours and fonts
+#
+# Change a value here and it updates across the whole site: stylesheets,
+# layouts and page templates all read from this file.
+# Use hex colours such as "#008055". Leave a font blank to keep the default.
+# ==========================================================================
+
+colors:
+  primary: "#008055"        # lab green: links, buttons, footer, headings accents
+  secondary: "#FFD650"      # yellow used for highlights and active states
+  highlight: "#ffeaa7"      # soft yellow background behind highlighted text
+  accent: "#cc9200"         # gold used for awards and recognitions
+  accent_tint: "#fbf6e9"    # pale gold background behind recognition badges
+  surface: "#f5f5f5"        # light grey behind the top navigation bar and cards
+  text: "#121617"           # main body text
+  background: "#ffffff"     # page background
+
+fonts:
+  body: ""                  # e.g. '"Open Sans", sans-serif'. Blank keeps the theme default
+  headings: ""              # blank uses the same font as the body

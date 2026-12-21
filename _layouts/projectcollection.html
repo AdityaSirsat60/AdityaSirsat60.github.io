@@ -1,0 +1,108 @@
+---
+layout: projectspage
+---
+
+{{ content }}
+
+
+<div class="projects">
+    <h1 id="page-title" class="page__title">Selected Projects</h1>
+</div>
+
+<div class="selected-projects">
+
+
+    {% include documents-collection-projects-selected.html collection=page.collection sort_by=page.sort_by sort_order=page.sort_order type=page.entries_layout %}
+
+</div>
+
+<div id="main" style="margin-top: 0px;"></div>
+
+<div>
+    <h2 id="page-title" class="as-h1 page__title" style="margin-bottom: 10px;"> All Projects</h2>
+    <div class="button-group filter-button-group">
+        <a class="filter-button filter-button-active" data-filter="*">All</a>
+        <a class="filter-button" data-filter=".AR">AR</a>
+        <a class="filter-button" data-filter=".MR">MR</a>
+        <a class="filter-button" data-filter=".VR">VR</a>
+        <a class="filter-button" data-filter=".VR-Film">VR Film</a>
+
+    </div>
+
+    <div class="projects-tools">
+        <label class="projects-search">
+            <span class="sr-only">Search projects</span>
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" id="projects-search" placeholder="Search projects…" autocomplete="off">
+        </label>
+        <span class="projects-view" role="group" aria-label="Show projects as">
+            <button type="button" data-view="grid" class="is-on" aria-pressed="true" title="Grid view" aria-label="Grid view"><i class="fas fa-th-large" aria-hidden="true"></i></button>
+            <button type="button" data-view="list" aria-pressed="false" title="List view" aria-label="List view"><i class="fas fa-list" aria-hidden="true"></i></button>
+        </span>
+    </div>
+
+    <p style="margin-top: 16px;"><a href="{{ site.baseurl }}/student-projects" style="color: var(--imxd-primary);">Browse all student projects from course showcases →</a></p>
+</div>
+
+<br>
+
+<div class="all-projects">
+    {% include documents-collection-projects.html collection=page.collection sort_by='date' sort_order='reverse' type=page.entries_layout %}
+</div>
+<p class="projects-none" hidden>No projects match. Try another word or the All filter.</p>
+
+
+<script>
+    // init Isotope
+    var $grid = $('.all-projects').isotope({
+        itemSelector: '.project_grid__item',
+        percentPosition: true,
+
+        layoutMode: 'fitRows',
+        fitRows: {
+            gutter: 10
+        }
+
+    });
+
+    // A project is shown when it matches the tag button and the search words.
+    var tagFilter = '*';
+    var searchInput = document.getElementById('projects-search');
+    function matches(el) {
+        if (tagFilter !== '*' && !$(el).is(tagFilter)) return false;
+        var words = (searchInput.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+        var text = el.textContent.toLowerCase();
+        for (var i = 0; i < words.length; i++) if (text.indexOf(words[i]) === -1) return false;
+        return true;
+    }
+    function applyFilter() {
+        $grid.isotope({ filter: function (itemElem) { return matches(itemElem || this); } });
+        $('.projects-none').prop('hidden', $grid.data('isotope').filteredItems.length > 0);
+    }
+
+    // filter items on button click
+    $('.filter-button-group').on('click', 'a', function() {
+        tagFilter = $(this).attr('data-filter');
+        applyFilter();
+    });
+    $('.button-group a.filter-button').on('click', function() {
+        $('.button-group a.filter-button').removeClass('filter-button-active');
+        $(this).addClass('filter-button-active');
+    });
+    var searchTimer;
+    searchInput.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilter, 120); });
+
+    // Grid or list, remembered on this browser.
+    function setView(view) {
+        $('.all-projects').toggleClass('is-list', view === 'list');
+        $('.projects-view button').each(function () {
+            var on = this.getAttribute('data-view') === view;
+            $(this).toggleClass('is-on', on).attr('aria-pressed', on ? 'true' : 'false');
+        });
+        try { localStorage.setItem('imxd.projectsView', view); } catch (e) {}
+        $grid.isotope('layout');
+    }
+    $('.projects-view').on('click', 'button', function () { setView(this.getAttribute('data-view')); });
+    try { if (localStorage.getItem('imxd.projectsView') === 'list') setView('list'); } catch (e) {}
+
+</script>
